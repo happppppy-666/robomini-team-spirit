@@ -7,7 +7,7 @@
 | 方向 | 题目与材料 | 组内说明 |
 | --- | --- | --- |
 | 机械 | [装配体与结构文档清单](mechanical/) | 交付文件由机械组归档，仓库仅收录索引 |
-| 电控 | [E1–E6 题目索引](firmware/) · [E2 串口通信](firmware/midterm/task02/) · [E3 角度控制](firmware/midterm/task03/) | [E2 工程说明](firmware/midterm/task02/README.md) · [E3 文档](firmware/midterm/task03/docs/) |
+| 电控 | [E1 遥控协议](firmware/midterm/task01/) · [E2 串口通信](firmware/midterm/task02/) · [E3 角度控制](firmware/midterm/task03/) · [E4 速度控制](firmware/midterm/task04/) · [E5 远程控制](firmware/midterm/task05/) | [E1–E6 题目索引与合并记录](firmware/) · [共用工程](firmware/midterm/shared_e1_e4_e5/) |
 | 算法视觉 | [V1–V4 题目索引](vision/) · [ROS 2 工程](ros2_ws/src/robomini_vision/) | [视觉技术说明](vision/docs/vision-midterm.md) |
 | 展示与复核 | [录像与记录核验工具](vision/evidence-review/) | [核验材料说明](vision/evidence-review/README.md) |
 
