@@ -1,6 +1,6 @@
 #include "servo.h"
-#include "config.h"
-#include "tim.h"      /* htim3 在这里声明 */
+#include "gimbal_config.h"
+#include "servo_platform.h"   /* htim3 由云台平台层声明 */
 
 /* 每轴的独立参数：通道、机械中位微调、行程限位 */
 typedef struct {
@@ -13,8 +13,8 @@ typedef struct {
 } servo_ch_t;
 
 static servo_ch_t s_ch[SERVO_COUNT] = {
-  { TIM_CHANNEL_1, 90.0f, 90.0f, 0.0f, SERVO_ANGLE_MIN, SERVO_ANGLE_MAX },
-  { TIM_CHANNEL_2, 90.0f, 90.0f, 0.0f, SERVO_ANGLE_MIN, SERVO_ANGLE_MAX },
+  { TIM_CHANNEL_1, SERVO_CENTER_DEG, SERVO_CENTER_DEG, 0.0f, SERVO_ANGLE_MIN_DEG, SERVO_ANGLE_MAX_DEG },
+  { TIM_CHANNEL_2, SERVO_CENTER_DEG, SERVO_CENTER_DEG, 0.0f, SERVO_ANGLE_MIN_DEG, SERVO_ANGLE_MAX_DEG },
 };
 
 static float clampf(float v, float lo, float hi) {
@@ -26,10 +26,10 @@ static float clampf(float v, float lo, float hi) {
 /* 角度 → 脉宽(us)。TIM3 的 PSC=83，计数器 1MHz，1 个计数正好是 1us，
    所以 CCR 写成微秒数即可，不需要再换算 */
 uint32_t servo_angle_to_us(float deg) {
-  deg = clampf(deg, SERVO_ANGLE_MIN, SERVO_ANGLE_MAX);
+  deg = clampf(deg, SERVO_ANGLE_MIN_DEG, SERVO_ANGLE_MAX_DEG);
   return (uint32_t)(SERVO_MIN_US +
                     deg * (SERVO_MAX_US - SERVO_MIN_US) /
-                    (SERVO_ANGLE_MAX - SERVO_ANGLE_MIN));
+                    (SERVO_ANGLE_MAX_DEG - SERVO_ANGLE_MIN_DEG));
 }
 
 static void servo_write(uint8_t i, float deg) {
@@ -67,7 +67,7 @@ void servo_center(void) {
   }
 }
 
-/* 由 TIM6 的 10ms 中断调用：每拍最多走 SERVO_MAX_DEG_PER_TICK 度，
+/* 由云台模块自己的 TIM7 10ms 中断调用：每拍最多走 SERVO_MAX_DEG_PER_TICK 度，
    把"瞬间跳变"变成"平滑转动"，既保护齿轮也压住启动电流 */
 void servo_task(void) {
   for (uint8_t i = 0; i < SERVO_COUNT; i++) {
